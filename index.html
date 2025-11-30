@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة التخمين - Guess & Win</title>
+    <style>
+        :root {
+            --primary: #2a4d8e;
+            --secondary: #f7931a;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            direction: rtl;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), #1a3363);
+            padding: 15px 0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--light);
+        }
+        
+        .logo span {
+            color: var(--secondary);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .balance {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .balance span {
+            color: var(--secondary);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        nav {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .nav-tabs li {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .nav-tabs a {
+            display: block;
+            padding: 15px;
+            color: var(--light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-tabs a:hover, .nav-tabs a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-bottom: 3px solid var(--secondary);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .wheel-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto;
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                #ff0000 0deg 24deg, 
+                #ff8000 24deg 48deg, 
+                #ffff00 48deg 72deg, 
+                #80ff00 72deg 96deg, 
+                #00ff00 96deg 120deg, 
+                #00ff80 120deg 144deg, 
+                #00ffff 144deg 168deg, 
+                #0080ff 168deg 192deg, 
+                #0000ff 192deg 216deg, 
+                #8000ff 216deg 240deg, 
+                #ff00ff 240deg 264deg, 
+                #ff0080 264deg 288deg, 
+                #ff0000 288deg 312deg, 
+                #ff8000 312deg 336deg, 
+                #ffff00 336deg 360deg
+            );
+            position: relative;
+            transition: transform 4s cubic-bezier(0.2, 0.8, 0.3, 1);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .wheel-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 40px;
+            background-color: var(--secondary);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            z-index: 10;
+        }
+        
+        .wheel-numbers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .wheel-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: 0 0;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        }
+        
+        .betting-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .bet-square {
+            aspect-ratio: 1;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .bet-square:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .bet-square.selected {
+            border-color: var(--secondary);
+            background-color: rgba(247, 147, 26, 0.2);
+        }
+        
+        .bet-square.winner {
+            border-color: var(--success);
+            background-color: rgba(40, 167, 69, 0.2);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+        }
+        
+        .bet-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .bet-amount {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+        
+        .bet-amount input {
+            background: transparent;
+            border: none;
+            color: white;
+            width: 80px;
+            text-align: center;
+            font-size: 16px;
+        }
+        
+        .bet-amount input:focus {
+            outline: none;
+        }
+        
+        .history {
+            margin-top: 30px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .history-item.win {
+            color: var(--success);
+        }
+        
+        .history-item.lose {
+            color: var(--danger);
+        }
+        
+        .payment-methods {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .payment-method {
+            flex: 1;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .payment-method:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .payment-method.selected {
+            border: 2px solid var(--secondary);
+        }
+        
+        .payment-form {
+            margin-top: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .support-form textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .wheel-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .betting-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .payment-methods {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">Guess<span>Win</span></div>
+                <div class="user-info">
+                    <div class="balance">الرصيد: <span id="userBalance">100.00</span> USDT</div>
+                    <button class="btn btn-primary" id="depositBtn">إيداع</button>
+                    <button class="btn btn-secondary" id="withdrawBtn">سحب</button>
+                </div>
+            </div>
+        </header>
+        
+        <nav>
+            <ul class="nav-tabs">
+                <li><a href="#" class="nav-link active" data-tab="game">اللعبة</a></li>
+                <li><a href="#" class="nav-link" data-tab="deposit">الإيداع</a></li>
+                <li><a href="#" class="nav-link" data-tab="withdraw">السحب</a></li>
+                <li><a href="#" class="nav-link" data-tab="support">الدعم</a></li>
+                <li><a href="#" class="nav-link" data-tab="history">السجل</a></li>
+            </ul>
+        </nav>
+        
+        <div id="game" class="tab-content active">
+            <div class="game-container">
+                <div class="wheel-container">
+                    <div class="wheel-pointer"></div>
+                    <div class="wheel" id="wheel"></div>
+                </div>
+                
+                <div class="betting-grid" id="bettingGrid">
+                    <!-- سيتم إنشاء المربعات ديناميكيًا -->
+                </div>
+                
+                <div class="bet-controls">
+                    <div class="bet-amount">
+                        <span>المبلغ:</span>
+                        <input type="number" id="betAmount" value="1" min="1" max="100">
+                        <span>USDT</span>
+                    </div>
+                    <button class="btn btn-primary" id="placeBetBtn">تأكيد الرهان</button>
+                    <button class="btn btn-secondary" id="spinBtn">تدوير العقرب</button>
+                </div>
+                
+                <div class="history">
+                    <h3>آخر النتائج:</h3>
+                    <div id="resultsList">
+                        <!-- سيتم ملؤها ديناميكيًا -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="deposit" class="tab-content">
+            <h2>إيداع الأموال</h2>
+            <p>اختر طريقة الدفع المفضلة لديك:</p>
+            
+            <div class="payment-methods">
+                <div class="payment-method selected" data-method="binance">
+                    <h3>بينانس</h3>
+                    <p>Deposit via Binance Pay</p>
+                </div>
+                <div class="payment-method" data-method="crypto">
+                    <h3>عملات رقمية</h3>
+                    <p>USDT, BTC, ETH</p>
+                </div>
+                <div class="payment-method" data-method="card">
+                    <h3>بطاقة ائتمان</h3>
+                    <p>Visa, Mastercard</p>
+                </div>
+            </div>
+            
+            <div class="payment-form">
+                <div class="form-group">
+                    <label for="depositAmount">المبلغ (USDT)</label>
+                    <input type="number" id="depositAmount" min="10" value="50">
+                </div>
+                
+                <div id="binanceForm" class="method-form">
+                    <p>سيتم توجيهك إلى تطبيق بينانس لإتمام عملية الدفع.</p>
+                    <button class="btn btn-primary">المتابعة إلى بينانس</button>
+                </div>
+                
+                <div id="cryptoForm" class="method-form" style="display: none;">
+                    <div class="form-group">
+                        <label>عنوان المحفظة:</label>
+                        <input type="text" value="TXYZ1234567890ABCDEF" readonly>
+                        <small>أرسل الأموال إلى هذا العنوان (شبكة TRC20 فقط)</small>
+                    </div>
+                    <button class="btn btn-primary">نسخ العنوان</button>
+                </div>
+                
+                <div id="cardForm" class="method-form" style="display: none;">
+                    <div class="form-group">
+                        <label for="cardNumber">رقم البطاقة</label>
+                        <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456">
+                    </div>
+                    <div class="form-group">
+                        <label for="cardExpiry">تاريخ الانتهاء</label>
+                        <input type="text" id="cardExpiry" placeholder="MM/YY">
+                    </div>
+                    <div class="form-group">
+                        <label for="cardCVC">رمز CVC</label>
+                        <input type="text" id="cardCVC" placeholder="123">
+                    </div>
+                    <button class="btn btn-primary">إيداع</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="withdraw" class="tab-content">
+            <h2>سحب الأرباح</h2>
+            <p>يمكنك سحب أموالك إلى محفظة USDT الخاصة بك:</p>
+            
+            <div class="payment-form">
+                <div class="form-group">
+                    <label for="withdrawAmount">المبلغ (USDT)</label>
+                    <input type="number" id="withdrawAmount" min="10" value="50">
+                    <small>الحد الأدنى للسحب: 10 USDT</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="walletAddress">عنوان محفظة USDT</label>
+                    <input type="text" id="walletAddress" placeholder="أدخل عنوان محفظتك (شبكة TRC20)">
+                </div>
+                
+                <div class="form-group">
+                    <label for="network">الشبكة</label>
+                    <select id="network">
+                        <option value="trc20">TRC20 (مستحسن)</option>
+                        <option value="erc20">ERC20</option>
+                        <option value="bep20">BEP20</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-success" id="withdrawSubmit">طلب السحب</button>
+                
+                <div class="info-box" style="margin-top: 20px; padding: 15px; background-color: rgba(255, 255, 255, 0.1); border-radius: 5px;">
+                    <h4>معلومات مهمة:</h4>
+                    <ul style="margin-top: 10px; padding-right: 20px;">
+                        <li>معالجة طلبات السحب تتم خلال 24 ساعة</li>
+                        <li>تأكد من صحة عنوان المحفظة قبل الإرسال</li>
+                        <li>قد تطبق رسوم شبكة حسب نوع الشبكة المستخدمة</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div id="support" class="tab-content">
+            <h2>التواصل مع الدعم</h2>
+            <p>إذا كنت بحاجة إلى مساعدة، راسلنا وسنرد في أقرب وقت ممكن.</p>
+            
+            <div class="support-form">
+                <div class="form-group">
+                    <label for="supportSubject">الموضوع</label>
+                    <input type="text" id="supportSubject" placeholder="موضوع الاستفسار">
+                </div>
+                
+                <div class="form-group">
+                    <label for="supportMessage">الرسالة</label>
+                    <textarea id="supportMessage" placeholder="اكتب رسالتك هنا..."></textarea>
+                </div>
+                
+                <button class="btn btn-primary">إرسال الرسالة</button>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <h3>طرق التواصل الأخرى:</h3>
+                <div style="display: flex; gap: 15px; margin-top: 15px;">
+                    <div style="flex: 1; padding: 15px; background-color: rgba(255, 255, 255, 0.1); border-radius: 5px;">
+                        <h4>البريد الإلكتروني</h4>
+                        <p>support@guesswin.com</p>
+                    </div>
+                    <div style="flex: 1; padding: 15px; background-color: rgba(255, 255, 255, 0.1); border-radius: 5px;">
+                        <h4>التليجرام</h4>
+                        <p>@GuessWinSupport</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="history" class="tab-content">
+            <h2>سجل المعاملات واللعب</h2>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button class="btn btn-primary active" data-history="bets">رهاناتي</button>
+                <button class="btn btn-primary" data-history="deposits">الإيداعات</button>
+                <button class="btn btn-primary" data-history="withdrawals">السحوبات</button>
+            </div>
+            
+            <div id="betsHistory" class="history-section">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background-color: rgba(255, 255, 255, 0.1);">
+                            <th style="padding: 12px; text-align: right;">التاريخ</th>
+                            <th style="padding: 12px; text-align: right;">المربع</th>
+                            <th style="padding: 12px; text-align: right;">المبلغ</th>
+                            <th style="padding: 12px; text-align: right;">الناتج</th>
+                            <th style="padding: 12px; text-align: right;">الربح</th>
+                        </tr>
+                    </thead>
+                    <tbody id="betsHistoryBody">
+                        <!-- سيتم ملؤها ديناميكيًا -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="depositsHistory" class="history-section" style="display: none;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background-color: rgba(255, 255, 255, 0.1);">
+                            <th style="padding: 12px; text-align: right;">التاريخ</th>
+                            <th style="padding: 12px; text-align: right;">المبلغ</th>
+                            <th style="padding: 12px; text-align: right;">الطريقة</th>
+                            <th style="padding: 12px; text-align: right;">الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="depositsHistoryBody">
+                        <!-- سيتم ملؤها ديناميكيًا -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="withdrawalsHistory" class="history-section" style="display: none;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background-color: rgba(255, 255, 255, 0.1);">
+                            <th style="padding: 12px; text-align: right;">التاريخ</th>
+                            <th style="padding: 12px; text-align: right;">المبلغ</th>
+                            <th style="padding: 12px; text-align: right;">المحفظة</th>
+                            <th style="padding: 12px; text-align: right;">الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="withdrawalsHistoryBody">
+                        <!-- سيتم ملؤها ديناميكيًا -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 GuessWin. جميع الحقوق محفوظة.</p>
+            <p>يجب أن يكون عمرك 18 عامًا أو أكثر للمشاركة. الرجاء المقامرة بمسؤولية.</p>
+        </footer>
+    </div>
+
+    <script>
+        // بيانات التطبيق
+        let userBalance = 100.00;
+        let selectedSquare = null;
+        let betAmount = 1;
+        let isSpinning = false;
+        let gameHistory = [];
+        
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeGame();
+            setupEventListeners();
+            loadHistory();
+        });
+        
+        // تهيئة اللعبة
+        function initializeGame() {
+            createWheel();
+            createBettingGrid();
+            updateBalanceDisplay();
+        }
+        
+        // إنشاء عجلة الأرقام
+        function createWheel() {
+            const wheel = document.getElementById('wheel');
+            wheel.innerHTML = '';
+            
+            for (let i = 1; i <= 15; i++) {
+                const numberElement = document.createElement('div');
+                numberElement.className = 'wheel-number';
+                numberElement.textContent = i;
+                numberElement.style.transform = `rotate(${(i-1) * 24}deg) translate(0, -170px)`;
+                wheel.appendChild(numberElement);
+            }
+        }
+        
+        // إنشاء شبكة الرهان
+        function createBettingGrid() {
+            const grid = document.getElementById('bettingGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 1; i <= 15; i++) {
+                const square = document.createElement('div');
+                square.className = 'bet-square';
+                square.dataset.number = i;
+                
+                const number = document.createElement('div');
+                number.className = 'square-number';
+                number.textContent = i;
+                
+                const betAmount = document.createElement('div');
+                betAmount.className = 'square-bet';
+                betAmount.textContent = '0 USDT';
+                betAmount.id = `betAmount${i}`;
+                
+                square.appendChild(number);
+                square.appendChild(betAmount);
+                
+                square.addEventListener('click', () => selectSquare(i));
+                
+                grid.appendChild(square);
+            }
+        }
+        
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // التنقل بين التبويبات
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // إخفاء جميع المحتويات
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // إزالة النشاط من جميع الروابط
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    
+                    // إظهار المحتوى المحدد
+                    document.getElementById(tabId).classList.add('active');
+                    this.classList.add('active');
+                });
+            });
+            
+            // أزرار الإيداع والسحب في الهيدر
+            document.getElementById('depositBtn').addEventListener('click', function() {
+                document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                document.querySelector('[data-tab="deposit"]').classList.add('active');
+                document.getElementById('deposit').classList.add('active');
+            });
+            
+            document.getElementById('withdrawBtn').addEventListener('click', function() {
+                document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                document.querySelector('[data-tab="withdraw"]').classList.add('active');
+                document.getElementById('withdraw').classList.add('active');
+            });
+            
+            // طرق الدفع
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('click', function() {
+                    document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    const methodType = this.getAttribute('data-method');
+                    document.querySelectorAll('.method-form').forEach(form => form.style.display = 'none');
+                    document.getElementById(`${methodType}Form`).style.display = 'block';
+                });
+            });
+            
+            // مبلغ الرهان
+            document.getElementById('betAmount').addEventListener('change', function() {
+                betAmount = parseFloat(this.value);
+                if (betAmount > userBalance) {
+                    alert('لا يوجد رصيد كافي!');
+                    this.value = userBalance;
+                    betAmount = userBalance;
+                }
+            });
+            
+            // تأكيد الرهان
+            document.getElementById('placeBetBtn').addEventListener('click', function() {
+                if (selectedSquare === null) {
+                    alert('الرجاء اختيار مربع للرهان!');
+                    return;
+                }
+                
+                if (betAmount > userBalance) {
+                    alert('لا يوجد رصيد كافي!');
+                    return;
+                }
+                
+                userBalance -= betAmount;
+                updateBalanceDisplay();
+                
+                // تحديث عرض المبلغ على المربع المختار
+                const currentBetElement = document.getElementById(`betAmount${selectedSquare}`);
+                const currentBet = parseFloat(currentBetElement.textContent) || 0;
+                currentBetElement.textContent = (currentBet + betAmount).toFixed(2) + ' USDT';
+                
+                alert(`تم وضع رهان بقيمة ${betAmount} USDT على المربع ${selectedSquare}`);
+            });
+            
+            // تدوير العجلة
+            document.getElementById('spinBtn').addEventListener('click', function() {
+                if (isSpinning) return;
+                
+                // التحقق من وجود رهانات
+                let totalBets = 0;
+                for (let i = 1; i <= 15; i++) {
+                    const betElement = document.getElementById(`betAmount${i}`);
+                    const betValue = parseFloat(betElement.textContent) || 0;
+                    totalBets += betValue;
+                }
+                
+                if (totalBets === 0) {
+                    alert('لا توجد رهانات على أي مربع!');
+                    return;
+                }
+                
+                spinWheel();
+            });
+            
+            // أزرار سجل المعاملات
+            document.querySelectorAll('[data-history]').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.querySelectorAll('[data-history]').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const historyType = this.getAttribute('data-history');
+                    document.querySelectorAll('.history-section').forEach(section => section.style.display = 'none');
+                    document.getElementById(`${historyType}History`).style.display = 'block';
+                });
+            });
+            
+            // طلب السحب
+            document.getElementById('withdrawSubmit').addEventListener('click', function() {
+                const amount = parseFloat(document.getElementById('withdrawAmount').value);
+                const walletAddress = document.getElementById('walletAddress').value;
+                
+                if (amount > userBalance) {
+                    alert('لا يوجد رصيد كافي!');
+                    return;
+                }
+                
+                if (amount < 10) {
+                    alert('الحد الأدنى للسحب هو 10 USDT');
+                    return;
+                }
+                
+                if (!walletAddress) {
+                    alert('الرجاء إدخال عنوان المحفظة');
+                    return;
+                }
+                
+                userBalance -= amount;
+                updateBalanceDisplay();
+                
+                // إضافة إلى السجل
+                addWithdrawalToHistory(amount, walletAddress);
+                
+                alert(`تم تقديم طلب سحب بقيمة ${amount} USDT. سيتم معالجته خلال 24 ساعة.`);
+                document.getElementById('withdrawAmount').value = '';
+                document.getElementById('walletAddress').value = '';
+            });
+        }
+        
+        // اختيار مربع للرهان
+        function selectSquare(number) {
+            if (isSpinning) return;
+            
+            // إزالة التحديد من جميع المربعات
+            document.querySelectorAll('.bet-square').forEach(square => {
+                square.classList.remove('selected');
+            });
+            
+            // تحديد المربع المختار
+            selectedSquare = number;
+            document.querySelector(`.bet-square[data-number="${number}"]`).classList.add('selected');
+        }
+        
+        // تدوير العجلة
+        function spinWheel() {
+            if (isSpinning) return;
+            
+            isSpinning = true;
+            document.getElementById('spinBtn').disabled = true;
+            
+            const wheel = document.getElementById('wheel');
+            const winningNumber = Math.floor(Math.random() * 15) + 1;
+            
+            // حساب عدد الدورات (زاوية عشوائية مع دورات كاملة)
+            const spins = 5; // عدد الدورات الكاملة
+            const degreesPerNumber = 24; // 360/15
+            const extraDegrees = (winningNumber - 1) * degreesPerNumber;
+            const totalDegrees = (spins * 360) + (360 - extraDegrees) + (Math.random() * 10); // إضافة عشوائية بسيطة
+            
+            wheel.style.transform = `rotate(${totalDegrees}deg)`;
+            
+            // بعد انتهاء التدوير
+            setTimeout(() => {
+                isSpinning = false;
+                document.getElementById('spinBtn').disabled = false;
+                
+                // عرض النتيجة
+                showResult(winningNumber);
+                
+                // إعادة تعيين الرهانات
+                resetBets();
+            }, 4000);
+        }
+        
+        // عرض نتيجة الجولة
+        function showResult(winningNumber) {
+            // إبراز المربع الفائز
+            document.querySelectorAll('.bet-square').forEach(square => {
+                square.classList.remove('winner');
+            });
+            document.querySelector(`.bet-square[data-number="${winningNumber}"]`).classList.add('winner');
+            
+            // حساب إجمالي الرهانات
+            let totalBets = 0;
+            for (let i = 1; i <= 15; i++) {
+                const betElement = document.getElementById(`betAmount${i}`);
+                const betValue = parseFloat(betElement.textContent) || 0;
+                totalBets += betValue;
+            }
+            
+            // حساب الرهان على الرقم الفائز
+            const winningBetElement = document.getElementById(`betAmount${winningNumber}`);
+            const winningBet = parseFloat(winningBetElement.textContent) || 0;
+            
+            // حساب الأرباح (مع احتساب عمولة 5% للمنصة)
+            let totalPayout = 0;
+            if (winningBet > 0) {
+                const platformFee = totalBets * 0.05; // عمولة 5%
+                totalPayout = totalBets - platformFee;
+                
+                // توزيع الأرباح على الفائزين (نسبيًا حسب حجم الرهان)
+                const userWinningBet = winningBet; // في الواقع الفعلي، سيتم توزيع الأرباح على جميع المراهنين على الرقم الفائز
+                
+                // هنا نفترض أن المستخدم هو الوحيد الذي راهن على الرقم الفائز
+                userBalance += totalPayout;
+                updateBalanceDisplay();
+                
+                // إضافة إلى السجل
+                addGameToHistory(winningNumber, winningBet, totalPayout, true);
+                
+                alert(`مبروك! الرقم الفائز هو ${winningNumber}. ربحت ${totalPayout.toFixed(2)} USDT`);
+            } else {
+                // إضافة إلى السجل
+                addGameToHistory(winningNumber, 0, 0, false);
+                
+                alert(`الرقم الفائز هو ${winningNumber}. لم تربح هذه الجولة.`);
+            }
+            
+            // تحديث قائمة النتائج
+            updateResultsList(winningNumber);
+        }
+        
+        // إعادة تعيين الرهانات
+        function resetBets() {
+            for (let i = 1; i <= 15; i++) {
+                document.getElementById(`betAmount${i}`).textContent = '0 USDT';
+            }
+            selectedSquare = null;
+            document.querySelectorAll('.bet-square').forEach(square => {
+                square.classList.remove('selected');
+                square.classList.remove('winner');
+            });
+        }
+        
+        // تحديث عرض الرصيد
+        function updateBalanceDisplay() {
+            document.getElementById('userBalance').textContent = userBalance.toFixed(2);
+        }
+        
+        // تحديث قائمة النتائج
+        function updateResultsList(winningNumber) {
+            const resultsList = document.getElementById('resultsList');
+            const resultItem = document.createElement('div');
+            resultItem.className = 'history-item';
+            resultItem.innerHTML = `
+                <span>الجولة ${gameHistory.length + 1}</span>
+                <span>الرقم الفائز: ${winningNumber}</span>
+            `;
+            resultsList.prepend(resultItem);
+        }
+        
+        // إضافة جولة إلى السجل
+        function addGameToHistory(number, bet, payout, isWin) {
+            const game = {
+                type: 'bet',
+                date: new Date().toLocaleString('ar-EG'),
+                number: number,
+                bet: bet,
+                payout: payout,
+                isWin: isWin
+            };
+            
+            gameHistory.push(game);
+            updateBetsHistory();
+        }
+        
+        // إضافة سحب إلى السجل
+        function addWithdrawalToHistory(amount, wallet) {
+            const withdrawal = {
+                type: 'withdrawal',
+                date: new Date().toLocaleString('ar-EG'),
+                amount: amount,
+                wallet: wallet,
+                status: 'قيد المعالجة'
+            };
+            
+            gameHistory.push(withdrawal);
+            updateWithdrawalsHistory();
+        }
+        
+        // تحميل السجل
+        function loadHistory() {
+            // بيانات وهمية للعرض
+            gameHistory = [
+                { type: 'bet', date: '2023-10-15 14:30', number: 7, bet: 5, payout: 42.75, isWin: true },
+                { type: 'bet', date: '2023-10-15 13:45', number: 12, bet: 2, payout: 0, isWin: false },
+                { type: 'bet', date: '2023-10-15 12:20', number: 3, bet: 10, payout: 85.50, isWin: true },
+                { type: 'deposit', date: '2023-10-14 11:15', amount: 50, method: 'بينانس', status: 'مكتمل' },
+                { type: 'withdrawal', date: '2023-10-13 09:30', amount: 30, wallet: 'TXYZ...ABCD', status: 'مكتمل' }
+            ];
+            
+            updateBetsHistory();
+            updateDepositsHistory();
+            updateWithdrawalsHistory();
+        }
+        
+        // تحديث سجل الرهانات
+        function updateBetsHistory() {
+            const tbody = document.getElementById('betsHistoryBody');
+            tbody.innerHTML = '';
+            
+            const bets = gameHistory.filter(item => item.type === 'bet');
+            
+            bets.forEach(bet => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">${bet.date}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">${bet.number}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">${bet.bet} USDT</td>
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">${bet.isWin ? 'فوز' : 'خسارة'}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); color: ${bet.isWin ? 'var(--success)' : 'var(--danger)'};">${bet.payout} USDT</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // تحديث سجل الإيداعات
+        function updateDepositsHistory() {
+            const tbody = document.getElementById('depositsHistoryBody');
+            tbody.innerHTML = '';
+            
+            const deposits = gameHistory.filter(item => item.type === 'deposit');
+            
+            deposits.forEach(deposit => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">${deposit.date}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">${deposit.amount} USDT</td>
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">${deposit.method}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--success);">${deposit.status}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // تحديث سجل السحوبات
+        function updateWithdrawalsHistory() {
+            const tbody = document.getElementById('withdrawalsHistoryBody');
+            tbody.innerHTML = '';
+            
+            const withdrawals = gameHistory.filter(item => item.type === 'withdrawal');
+            
+            withdrawals.forEach(withdrawal => {
+                const row = document.createElement('tr');
+                const statusColor = withdrawal.status === 'مكتمل' ? 'var(--success)' : 'var(--warning)';
+                
+                row.innerHTML = `
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">${withdrawal.date}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">${withdrawal.amount} USDT</td>
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">${withdrawal.wallet}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); color: ${statusColor};">${withdrawal.status}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
